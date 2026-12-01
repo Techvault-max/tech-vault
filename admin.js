@@ -1,8 +1,8 @@
 /* Configure the public Supabase project URL and anon key here after creating your project.
    The anon key is designed for browser use; protect every table with the RLS policies in supabase-schema.sql.
    Never put a service_role key or database password in this file. */
-const SUPABASE_URL="YOUR_SUPABASE_PROJECT_URL";
-const SUPABASE_ANON_KEY="YOUR_SUPABASE_ANON_KEY";
+const SUPABASE_URL="https://tbdndycozgarpbzwheqr.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_wu9tnlvmjsJZPitAf5pQ6A_HUcqYc4x";
 const $=id=>document.getElementById(id), money=n=>"Rs "+Number(n||0).toLocaleString("en-PK");
 let db=null,products=[],orders=[],customers=[];
 const configured=()=>SUPABASE_URL.startsWith("https://")&&!SUPABASE_URL.includes("YOUR_")&&SUPABASE_ANON_KEY.length>30&&!SUPABASE_ANON_KEY.includes("YOUR_");
