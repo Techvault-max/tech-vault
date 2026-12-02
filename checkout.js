@@ -1,1 +1,116 @@
-(()=>{const $=id=>document.getElementById(id),money=n=>"Rs "+Number(n).toLocaleString("en-PK"),SUPABASE_URL="https://tbdndycozgarpbzwheqr.supabase.co",SUPABASE_KEY="sb_publishable_wu9tnlvmjsJZPitAf5pQ6A_HUcqYc4x";let items=[];try{items=JSON.parse(localStorage.getItem("tvCheckoutIntent")||"null")||JSON.parse(localStorage.getItem("tvBag")||"[]")||[]}catch(e){}const valid=items.filter(x=>x&&x.name&&Number(x.qty)>0);if(!valid.length){$("empty").hidden=false;$("checkout-grid").hidden=true;return}if(!window.supabase){$("empty").hidden=false;$("empty").textContent="Checkout is temporarily unavailable. Please try again shortly.";$("checkout-grid").hidden=true;return}const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));let ready=false;async function init(){const {data,error}=await db.from("products").select("name,price_pkr,stock_qty").eq("active",true);if(error)throw error;for(const item of valid){const p=(data||[]).find(x=>x.name===item.name);if(!p)throw new Error(item.name+" is not yet published in the live product database.");if(Number(p.stock_qty)<Number(item.qty))throw new Error("Not enough stock for "+item.name+".");item.price=Number(p.price_pkr)}const subtotal=valid.reduce((s,x)=>s+x.price*x.qty,0),units=valid.reduce((s,x)=>s+x.qty,0),delivery=subtotal>5000?0:400*units;$("items").innerHTML=valid.map(x=>'<div class="checkout-item"><b>'+esc(x.name)+'</b><small>Qty '+x.qty+' × '+money(x.price)+'</small></div>').join("");$("subtotal").textContent=money(subtotal);$("delivery-fee").textContent=delivery===0?"FREE":money(delivery);$("total").textContent=money(subtotal+delivery);$("delivery-rule").textContent="Rs 400 per item · Free delivery on orders above Rs 5,000";ready=true}init().catch(e=>{ $("notice").textContent=e.message;$("notice").classList.add("show");$("checkout-submit").disabled=true;$("checkout-submit").textContent="ORDER UNAVAILABLE"});$("order-form").addEventListener("submit",async e=>{e.preventDefault();if(!e.currentTarget.reportValidity()||!ready)return;const f=new FormData(e.currentTarget),btn=$("checkout-submit");btn.disabled=true;btn.textContent="PLACING ORDER…";$("notice").classList.remove("show");try{const {data,error}=await db.rpc("place_order",{p_customer_name:String(f.get("name")).trim(),p_email:String(f.get("email")||"").trim(),p_phone:String(f.get("phone")).trim(),p_shipping_address:String(f.get("address")).trim(),p_city:String(f.get("city")).trim(),p_province:String(f.get("province")).trim(),p_items:valid.map(x=>({name:x.name,quantity:Number(x.qty)}))});if(error)throw error;$("notice").textContent="Order placed successfully! Order number: "+data.order_number+". Subtotal: "+money(data.subtotal)+", delivery: "+(Number(data.delivery_fee)===0?"FREE":money(data.delivery_fee))+", total: "+money(data.total)+". Payment: Cash on Delivery. Our team will contact you to confirm delivery.";$("notice").classList.add("show");$("notice").style.background="#eaf7ef";$("notice").style.borderColor="#b8e2c5";$("notice").style.color="#185b32";btn.textContent="ORDER PLACED ✓";localStorage.removeItem("tvCheckoutIntent");localStorage.removeItem("tvBag");$("order-form").reset();$("order-form").querySelectorAll("input,textarea,select,button").forEach(x=>x.disabled=true);$("items").innerHTML='<div class="checkout-item"><b>Order '+esc(data.order_number)+'</b><small>Saved in TECH VAULT order system</small></div>'}catch(err){$("notice").textContent=err.message||"We could not place your order. Please try again.";$("notice").classList.add("show");btn.disabled=false;btn.textContent="TRY AGAIN →"}})})();
+(()=>{
+  const $=id=>document.getElementById(id);
+  const money=n=>"Rs "+Number(n||0).toLocaleString("en-PK");
+  const SUPABASE_URL="https://tbdndycozgarpbzwheqr.supabase.co";
+  const SUPABASE_KEY="sb_publishable_wu9tnlvmjsJZPitAf5pQ6A_HUcqYc4x";
+  let cart=[];
+  try {
+    const intent=JSON.parse(localStorage.getItem("tvCheckoutIntent")||"null");
+    const bag=JSON.parse(localStorage.getItem("tvBag")||"[]");
+    cart=(Array.isArray(intent)&&intent.length?intent:(Array.isArray(bag)?bag:[]))
+      .filter(x=>x&&x.name&&Number(x.qty)>0)
+      .map(x=>({...x,qty:Math.max(1,Math.min(99,Number(x.qty)||1)),price:Number(x.price)||0}));
+  } catch(e) { cart=[]; }
+
+  if(!cart.length){
+    $("empty").hidden=false;
+    $("checkout-grid").hidden=true;
+    return;
+  }
+
+  const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  let ready=false,db=null,liveProducts=[];
+  function renderSummary(useLivePrices){
+    const rows=cart.map(item=>{
+      const product=useLivePrices?liveProducts.find(p=>p.name===item.name):null;
+      const price=product?Number(product.price_pkr):Number(item.price||0);
+      return {...item,price};
+    });
+    const subtotal=rows.reduce((sum,item)=>sum+item.price*item.qty,0);
+    const units=rows.reduce((sum,item)=>sum+item.qty,0);
+    const delivery=subtotal>5000?0:400*units;
+    $("items").innerHTML=rows.map(item=>'<div class="checkout-item"><b>'+esc(item.name)+'</b><small>Qty '+item.qty+' × '+money(item.price)+'</small></div>').join("");
+    $("subtotal").textContent=money(subtotal);
+    $("delivery-fee").textContent=delivery===0?"FREE":money(delivery);
+    $("total").textContent=money(subtotal+delivery);
+    $("delivery-rule").textContent=delivery===0
+      ?"Free delivery applied: product subtotal is above Rs 5,000."
+      :"Rs 400 per item ("+units+" item"+(units===1?"":"s")+") · Free delivery only above Rs 5,000.";
+  }
+
+  // Show the delivery amount immediately from the bag; replace it with database prices once verified.
+  renderSummary(false);
+
+  if(!window.supabase){
+    showError("Checkout connection could not load. Refresh the page and try again.");
+    return;
+  }
+  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+  function showError(message){
+    $("notice").textContent=message;
+    $("notice").classList.add("show");
+    $("checkout-submit").disabled=true;
+    $("checkout-submit").textContent="PRODUCT NOT READY";
+  }
+
+  async function init(){
+    const {data,error}=await db.from("products")
+      .select("id,name,price_pkr,stock_qty,active")
+      .eq("active",true);
+    if(error) throw new Error("Products could not be loaded: "+error.message);
+    liveProducts=data||[];
+    for(const item of cart){
+      const product=liveProducts.find(p=>p.name===item.name);
+      if(!product) throw new Error('"'+item.name+'" abhi live product catalogue mein publish nahi hai. Admin panel mein product add/publish karne ke baad order place ho sakega.');
+      if(Number(product.stock_qty)<item.qty) throw new Error(item.name+" ka stock available nahi. Available quantity: "+Number(product.stock_qty)+".");
+      item.price=Number(product.price_pkr);
+    }
+    renderSummary(true);
+    ready=true;
+    $("checkout-submit").disabled=false;
+    $("checkout-submit").textContent="PLACE CASH ON DELIVERY ORDER →";
+    $("notice").classList.remove("show");
+  }
+
+  init().catch(error=>showError(error.message||"Products are not ready for checkout."));
+
+  $("order-form").addEventListener("submit",async event=>{
+    event.preventDefault();
+    if(!event.currentTarget.reportValidity()||!ready) return;
+    const form=new FormData(event.currentTarget);
+    const button=$("checkout-submit");
+    button.disabled=true;
+    button.textContent="PLACING YOUR ORDER…";
+    $("notice").classList.remove("show");
+    try{
+      const {data,error}=await db.rpc("place_order",{
+        p_customer_name:String(form.get("name")||"").trim(),
+        p_email:String(form.get("email")||"").trim(),
+        p_phone:String(form.get("phone")||"").trim(),
+        p_shipping_address:String(form.get("address")||"").trim(),
+        p_city:String(form.get("city")||"").trim(),
+        p_province:String(form.get("province")||"").trim(),
+        p_items:cart.map(item=>({name:item.name,quantity:item.qty}))
+      });
+      if(error) throw error;
+      if(!data||!data.order_number) throw new Error("Order response incomplete. Please contact TECH VAULT before trying again.");
+      $("notice").textContent="ORDER CONFIRMED · "+data.order_number+" | Subtotal: "+money(data.subtotal)+" | Delivery: "+(Number(data.delivery_fee)===0?"FREE":money(data.delivery_fee))+" | Total: "+money(data.total)+" | Payment: Cash on Delivery. TECH VAULT team will contact you to confirm your parcel.";
+      $("notice").classList.add("show");
+      $("notice").style.background="#eaf7ef";
+      $("notice").style.borderColor="#b8e2c5";
+      $("notice").style.color="#185b32";
+      button.textContent="ORDER PLACED ✓";
+      localStorage.removeItem("tvCheckoutIntent");
+      localStorage.removeItem("tvBag");
+      $("order-form").reset();
+      $("order-form").querySelectorAll("input,textarea,select,button").forEach(control=>control.disabled=true);
+      $("items").innerHTML='<div class="checkout-item"><b>Order '+esc(data.order_number)+'</b><small>Successfully saved in TECH VAULT order system</small></div>';
+    }catch(error){
+      $("notice").textContent=error.message||"Order could not be placed. Please check your details and try again.";
+      $("notice").classList.add("show");
+      button.disabled=false;
+      button.textContent="TRY AGAIN →";
+    }
+  });
+})();
