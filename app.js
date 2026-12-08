@@ -21,6 +21,31 @@ async function loadStore(){
    db.from("store_settings").select("setting_key,setting_value")
   ]);
   if(error)throw error;items=products||[];show(items);
+  // Turn the hero carousel into product-led promotional posters using live catalogue images and prices.
+  if(items.length){
+   const posterSlides=[...document.querySelectorAll(".hero-slide")];
+   posterSlides.forEach((slide,index)=>{
+    const product=items[index%items.length];
+    const img=slide.querySelector("img");
+    if(img){img.src=product.image_url||img.src;img.alt=product.name||"TECH VAULT featured product"}
+    const tag=slide.querySelector(".slide-tag");
+    if(tag)tag.textContent="TECH VAULT  /  FEATURED DEAL";
+    const title=slide.querySelector("b");
+    if(title)title.innerHTML=esc(product.name||"Featured tech")+'<br><span class="poster-price">'+money(product.price_pkr)+'</span>';
+    slide.classList.add("product-poster");
+    slide.setAttribute("role","link");
+    slide.setAttribute("tabindex","0");
+    slide.setAttribute("aria-label","View "+String(product.name||"featured product"));
+    slide.onclick=()=>{window.location.href="product.html?id="+encodeURIComponent(product.id)};
+    slide.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();slide.click()}};
+    let badge=slide.querySelector(".poster-badge");
+    if(!badge){badge=document.createElement("span");badge.className="poster-badge";slide.appendChild(badge)}
+    badge.textContent="SPECIAL PICK";
+    let action=slide.querySelector(".poster-action");
+    if(!action){action=document.createElement("span");action.className="poster-action";slide.appendChild(action)}
+    action.textContent="SHOP NOW  ↗";
+   });
+  }
   const cfg=Object.fromEntries((settings||[]).map(x=>[x.setting_key,x.setting_value]));
   const announcement=cfg.announcement,heroTitle=cfg.hero_title,heroSubtitle=cfg.hero_subtitle;
   if(typeof announcement==="string"&&announcement)document.querySelector(".topline").textContent=announcement;
