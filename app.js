@@ -31,7 +31,7 @@ async function loadStore(){
   if(typeof cfg.promo_subtitle==="string"&&cfg.promo_subtitle)document.querySelector(".promo p").textContent=cfg.promo_subtitle;
 
   const storeName=cfg.store_name;
-  if(typeof storeName==="string"&&storeName){document.title=storeName+" — Upgrade Your Everyday Tech";document.querySelectorAll(".logo span").forEach(el=>el.textContent=storeName.replace(/^TECH\\s*/i,""))}
+  if(typeof storeName==="string"&&storeName){document.title=storeName+" — Upgrade Your Everyday Tech";document.querySelectorAll(".logo").forEach(el=>{const bits=storeName.trim().split(/\\s+/);el.innerHTML=esc(bits.shift())+(bits.length?" <span>"+esc(bits.join(" "))+"</span>":"")})}
   const contact=document.getElementById("store-contact");
   if(contact){
    const parts=[];
