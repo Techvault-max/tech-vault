@@ -26,6 +26,10 @@ async function loadStore(){
   if(typeof announcement==="string"&&announcement)document.querySelector(".topline").textContent=announcement;
   if(typeof heroTitle==="string"&&heroTitle)document.querySelector(".hero h1").textContent=heroTitle;
   if(typeof heroSubtitle==="string"&&heroSubtitle)document.querySelector(".hero-copy>p").textContent=heroSubtitle;
+  if(typeof cfg.hero_image_url==="string"&&cfg.hero_image_url){const heroImage=document.querySelector(".hero-slide.active img");if(heroImage)heroImage.src=cfg.hero_image_url}
+  if(typeof cfg.promo_title==="string"&&cfg.promo_title)document.querySelector(".promo h2").textContent=cfg.promo_title;
+  if(typeof cfg.promo_subtitle==="string"&&cfg.promo_subtitle)document.querySelector(".promo p").textContent=cfg.promo_subtitle;
+
   const storeName=cfg.store_name;
   if(typeof storeName==="string"&&storeName){document.title=storeName+" — Upgrade Your Everyday Tech";document.querySelectorAll(".logo span").forEach(el=>el.textContent=storeName.replace(/^TECH\\s*/i,""))}
   const contact=document.getElementById("store-contact");
