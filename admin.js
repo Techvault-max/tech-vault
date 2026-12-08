@@ -55,6 +55,9 @@ function renderSettings(){
  $("s-announcement").value=settingText("announcement","");
  $("s-hero-title").value=settingText("hero_title","");
  $("s-hero-subtitle").value=settingText("hero_subtitle","");
+ $("s-hero-image").value=settingText("hero_image_url","");
+ $("s-promo-title").value=settingText("promo_title","");
+ $("s-promo-subtitle").value=settingText("promo_subtitle","");
  $("s-delivery").value=settingAmount("delivery_fee_per_item",400);
  $("s-free-threshold").value=settingAmount("free_delivery_threshold",5000);
  $("s-phone").value=settingText("support_phone","");
@@ -69,6 +72,7 @@ $("settings-form").onsubmit=async e=>{
  const entries={
   store_name:$("s-store-name").value.trim(),announcement:$("s-announcement").value.trim(),
   hero_title:$("s-hero-title").value.trim(),hero_subtitle:$("s-hero-subtitle").value.trim(),
+  hero_image_url:$("s-hero-image").value.trim(),promo_title:$("s-promo-title").value.trim(),promo_subtitle:$("s-promo-subtitle").value.trim(),
   delivery_fee_per_item:{amount:Number($("s-delivery").value)},
   free_delivery_threshold:{amount:Number($("s-free-threshold").value)},
   support_phone:$("s-phone").value.trim(),support_email:$("s-email").value.trim(),
