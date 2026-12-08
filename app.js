@@ -26,6 +26,20 @@ async function loadStore(){
   if(typeof announcement==="string"&&announcement)document.querySelector(".topline").textContent=announcement;
   if(typeof heroTitle==="string"&&heroTitle)document.querySelector(".hero h1").textContent=heroTitle;
   if(typeof heroSubtitle==="string"&&heroSubtitle)document.querySelector(".hero-copy>p").textContent=heroSubtitle;
+  const storeName=cfg.store_name;
+  if(typeof storeName==="string"&&storeName){document.title=storeName+" — Upgrade Your Everyday Tech";document.querySelectorAll(".logo span").forEach(el=>el.textContent=storeName.replace(/^TECH\\s*/i,""))}
+  const contact=document.getElementById("store-contact");
+  if(contact){
+   const parts=[];
+   if(typeof cfg.support_phone==="string"&&cfg.support_phone)parts.push('<a href="tel:'+encodeURIComponent(cfg.support_phone)+'">Call: '+esc(cfg.support_phone)+'</a>');
+   if(typeof cfg.support_email==="string"&&cfg.support_email)parts.push('<a href="mailto:'+encodeURIComponent(cfg.support_email)+'">'+esc(cfg.support_email)+'</a>');
+   if(typeof cfg.instagram_url==="string"&&cfg.instagram_url)parts.push('<a href="'+esc(cfg.instagram_url)+'" target="_blank" rel="noopener">Instagram ↗</a>');
+   if(typeof cfg.facebook_url==="string"&&cfg.facebook_url)parts.push('<a href="'+esc(cfg.facebook_url)+'" target="_blank" rel="noopener">Facebook ↗</a>');
+   contact.innerHTML=parts.join(' · ');
+  }
+  const deliveryCopy=document.querySelector(".delivery p");
+  if(deliveryCopy&&typeof cfg.shipping_policy==="string"&&cfg.shipping_policy)deliveryCopy.textContent=cfg.shipping_policy;
+
  }catch(error){root.innerHTML='<div class="empty-catalogue">Store catalogue is temporarily unavailable. Please refresh shortly.</div>';console.error(error)}
 }
 document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-filter]").forEach(x=>x.classList.remove("active"));b.classList.add("active");show(items.filter(p=>matchesCategory(p,b.dataset.filter)))}));
