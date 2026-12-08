@@ -4,12 +4,12 @@
 const SUPABASE_URL="https://tbdndycozgarpbzwheqr.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_wu9tnlvmjsJZPitAf5pQ6A_HUcqYc4x";
 const $=id=>document.getElementById(id), money=n=>"Rs "+Number(n||0).toLocaleString("en-PK");
-let db=null,products=[],orders=[],customers=[];
+let db=null,products=[],orders=[],customers=[],settings={};
 const configured=()=>SUPABASE_URL.startsWith("https://")&&!SUPABASE_URL.includes("YOUR_")&&SUPABASE_ANON_KEY.length>30&&!SUPABASE_ANON_KEY.includes("YOUR_");
 function msg(t){$("login-message").textContent=t}
 function table(rows,heads){if(!rows.length)return '<div class="empty">No records yet.</div>';return '<div class="table-wrap"><table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join("")+'</tr></thead><tbody>'+rows.join("")+'</tbody></table></div>'}
 function setView(name){document.querySelectorAll(".view").forEach(v=>v.hidden=v.id!=="view-"+name);document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$("heading").textContent=name[0].toUpperCase()+name.slice(1)}
-async function loadAll(){if(!db)return;const [p,o,c]=await Promise.all([db.from("products").select("*").order("created_at",{ascending:false}),db.from("orders").select("*").order("created_at",{ascending:false}),db.from("customers").select("*").order("created_at",{ascending:false})]);for(const r of [p,o,c])if(r.error)throw r.error;products=p.data||[];orders=o.data||[];customers=c.data||[];render();await loadAnalytics()}
+async function loadAll(){if(!db)return;const [p,o,c,s]=await Promise.all([db.from("products").select("*").order("created_at",{ascending:false}),db.from("orders").select("*").order("created_at",{ascending:false}),db.from("customers").select("*").order("created_at",{ascending:false}),db.from("store_settings").select("*")]);for(const r of [p,o,c,s])if(r.error)throw r.error;products=p.data||[];orders=o.data||[];customers=c.data||[];settings=Object.fromEntries((s.data||[]).map(x=>[x.setting_key,x.setting_value]));render();renderSettings();await loadAnalytics()}
 function render(){const paid=orders.filter(o=>["paid","delivered"].includes(o.status)).reduce((s,o)=>s+Number(o.total||0),0);$("stat-orders").textContent=orders.length;$("stat-products").textContent=products.length;$("stat-stock").textContent=products.filter(p=>Number(p.stock_qty)<=5).length;$("stat-revenue").textContent=money(paid);
 const orderRows=orders.slice(0,8).map(o=>'<tr><td><strong>#'+esc(o.order_number||o.id.slice(0,8))+'</strong></td><td>'+esc(o.customer_name||"—")+'</td><td>'+money(o.total)+'</td><td>'+money(o.delivery_fee||0)+'</td><td><span class="status">'+esc(o.status)+'</span></td><td>'+new Date(o.created_at).toLocaleDateString()+'</td></tr>');
 $("recent-orders").innerHTML=table(orderRows,["ORDER","CUSTOMER","TOTAL","DELIVERY","STATUS","DATE"]);
@@ -28,7 +28,43 @@ function showLogin(){$("login-panel").hidden=false;$("dashboard").hidden=true;$(
 async function showDashboard(session){$("login-panel").hidden=true;$("dashboard").hidden=false;$("logout").hidden=false;$("admin-email").textContent=session.user.email;try{await loadAll();$("connection").textContent="● Database connected"}catch(e){$("connection").textContent="● Database error";alert("Could not load store data: "+e.message)}}
 document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>{setView(b.dataset.view);if(b.dataset.view==="analytics")loadAnalytics()});document.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>setView(b.dataset.goto));$("refresh").onclick=()=>loadAll().catch(e=>alert(e.message));$("logout").onclick=()=>db?.auth.signOut();
 $("new-product").onclick=()=>{$("product-form").hidden=false;$("product-form").reset();$("product-id").value="";setView("products")};$("cancel-product").onclick=()=>$("product-form").hidden=true;
-$("product-form").onsubmit=async e=>{e.preventDefault();const id=$("product-id").value;const row={name:$("p-name").value.trim(),category:$("p-category").value.trim(),price_pkr:Number($("p-price").value),stock_qty:Number($("p-stock").value),image_url:$("p-image").value.trim()||null,description:$("p-description").value.trim()};const q=id?db.from("products").update(row).eq("id",id):db.from("products").insert(row);const {error}=await q;if(error)return alert(error.message);$("product-form").hidden=true;await loadAll()};
-$("products-table").onclick=async e=>{const id=e.target.dataset.edit,del=e.target.dataset.delete;if(id){const p=products.find(x=>x.id===id);$("product-id").value=p.id;$("p-name").value=p.name;$("p-category").value=p.category;$("p-price").value=p.price_pkr;$("p-stock").value=p.stock_qty;$("p-image").value=p.image_url||"";$("p-description").value=p.description||"";$("product-form").hidden=false;window.scrollTo({top:0,behavior:"smooth"})}if(del&&confirm("Delete this product?")){const {error}=await db.from("products").delete().eq("id",del);if(error)alert(error.message);else await loadAll()}};
+$("product-form").onsubmit=async e=>{e.preventDefault();const id=$("product-id").value;const row={name:$("p-name").value.trim(),category:$("p-category").value.trim(),price_pkr:Number($("p-price").value),stock_qty:Number($("p-stock").value),image_url:$("p-image").value.trim()||null,description:$("p-description").value.trim(),active:$("p-active").checked};const q=id?db.from("products").update(row).eq("id",id):db.from("products").insert(row);const {error}=await q;if(error)return alert(error.message);$("product-form").hidden=true;await loadAll()};
+$("products-table").onclick=async e=>{const id=e.target.dataset.edit,del=e.target.dataset.delete;if(id){const p=products.find(x=>x.id===id);$("product-id").value=p.id;$("p-name").value=p.name;$("p-category").value=p.category;$("p-price").value=p.price_pkr;$("p-stock").value=p.stock_qty;$("p-image").value=p.image_url||"";$("p-description").value=p.description||"";$("p-active").checked=p.active!==false;$("product-form").hidden=false;window.scrollTo({top:0,behavior:"smooth"})}if(del&&confirm("Delete this product?")){const {error}=await db.from("products").delete().eq("id",del);if(error)alert(error.message);else await loadAll()}};
 $("orders-table").onchange=async e=>{const id=e.target.dataset.status;if(!id)return;const {error}=await db.from("orders").update({status:e.target.value,updated_at:new Date().toISOString()}).eq("id",id);if(error)alert(error.message);else await loadAll()};
+
+function settingText(key,fallback=""){const v=settings[key];return typeof v==="string"?v:fallback}
+function settingAmount(key,fallback){const v=settings[key];return Number(v&&v.amount!==undefined?v.amount:fallback)}
+function renderSettings(){
+ $("s-store-name").value=settingText("store_name","TECH VAULT");
+ $("s-announcement").value=settingText("announcement","");
+ $("s-hero-title").value=settingText("hero_title","");
+ $("s-hero-subtitle").value=settingText("hero_subtitle","");
+ $("s-delivery").value=settingAmount("delivery_fee_per_item",400);
+ $("s-free-threshold").value=settingAmount("free_delivery_threshold",5000);
+ $("s-phone").value=settingText("support_phone","");
+ $("s-email").value=settingText("support_email","");
+ $("s-instagram").value=settingText("instagram_url","");
+ $("s-facebook").value=settingText("facebook_url","");
+ $("s-shipping").value=settingText("shipping_policy","");
+ $("s-returns").value=settingText("return_policy","");
+}
+$("settings-form").onsubmit=async e=>{
+ e.preventDefault();const b=e.currentTarget.querySelector('button[type="submit"]'),m=$("settings-message");b.disabled=true;b.textContent="Saving…";m.textContent="";
+ const entries={
+  store_name:$("s-store-name").value.trim(),announcement:$("s-announcement").value.trim(),
+  hero_title:$("s-hero-title").value.trim(),hero_subtitle:$("s-hero-subtitle").value.trim(),
+  delivery_fee_per_item:{amount:Number($("s-delivery").value)},
+  free_delivery_threshold:{amount:Number($("s-free-threshold").value)},
+  support_phone:$("s-phone").value.trim(),support_email:$("s-email").value.trim(),
+  instagram_url:$("s-instagram").value.trim(),facebook_url:$("s-facebook").value.trim(),
+  shipping_policy:$("s-shipping").value.trim(),return_policy:$("s-returns").value.trim()
+ };
+ try{
+  const payload=Object.entries(entries).map(([setting_key,value])=>({setting_key,setting_value:value,updated_at:new Date().toISOString()}));
+  const {error}=await db.from("store_settings").upsert(payload,{onConflict:"setting_key"});if(error)throw error;
+  settings=Object.fromEntries(Object.entries(entries));m.textContent="Saved. Your store settings are updated.";
+ }catch(err){m.textContent="Could not save: "+err.message}
+ b.disabled=false;b.textContent="Save store settings";
+};
+
 boot();
