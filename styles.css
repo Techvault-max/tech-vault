@@ -117,3 +117,20 @@ body[data-theme="light"] .theme-toggle{background:#f2f6fc;border-color:#dce5ef;c
 body[data-theme="light"] .theme-toggle:hover{background:#e6f0ff;border-color:#8dbbfa}
 @media(max-width:760px){.header-actions{gap:7px}.theme-toggle{padding:9px 10px}.theme-label{display:none}.header-actions .bag{padding:12px 15px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){body{transition:none}.theme-toggle{transition:none}}
+
+
+/* Consistent rounded corners for every product image, including future uploads */
+.products .photo,
+.card .photo,
+.related-photo,
+.product-gallery,
+.detail-photo{border-radius:20px;overflow:hidden}
+.products .photo img,
+.card img,
+.related-photo img,
+.product-gallery img,
+.detail-photo img{border-radius:18px;overflow:hidden}
+@media(max-width:760px){
+  .products .photo,.card .photo,.related-photo,.product-gallery,.detail-photo{border-radius:16px}
+  .products .photo img,.card img,.related-photo img,.product-gallery img,.detail-photo img{border-radius:14px}
+}
