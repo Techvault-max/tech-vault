@@ -134,3 +134,21 @@ body[data-theme="light"] .theme-toggle:hover{background:#e6f0ff;border-color:#8d
   .products .photo,.card .photo,.related-photo,.product-gallery,.detail-photo{border-radius:16px}
   .products .photo img,.card img,.related-photo img,.product-gallery img,.detail-photo img{border-radius:14px}
 }
+
+
+/* Product-led promotional posters in the homepage hero carousel */
+.hero-slide.product-poster{cursor:pointer;background:#0a1424}
+.hero-slide.product-poster img{object-fit:contain;padding:30px 24px 75px;background:radial-gradient(ellipse at 50% 45%,#294b70 0%,#12243b 58%,#091321 100%);filter:drop-shadow(0 20px 24px #0008)}
+.hero-slide.product-poster:after{inset:38% 0 0;background:linear-gradient(180deg,transparent 0%,#07111fe8 82%)}
+.hero-slide.product-poster .slide-tag{top:22px;left:22px;padding:9px 12px;border:1px solid #83baff55;border-radius:999px;background:#081729b8;color:#b9dcff}
+.hero-slide.product-poster>b{left:24px;bottom:54px;right:20px;font-size:clamp(20px,2.4vw,30px);line-height:1.12}
+.poster-price{display:inline-block;margin-top:8px;color:#82bcff;font-size:.72em;letter-spacing:.3px}
+.poster-badge{position:absolute;z-index:3;right:20px;top:20px;padding:9px 12px;border-radius:999px;background:linear-gradient(120deg,#77bdff,#367fe0);color:#071426;font-size:8px;font-weight:900;letter-spacing:1.3px;box-shadow:0 6px 20px #0005}
+.poster-action{position:absolute;z-index:3;left:24px;bottom:19px;color:#d7eaff;font-size:9px;font-weight:800;letter-spacing:1.5px}
+.hero-slide.product-poster:hover img{transform:scale(1.1)}
+@media(max-width:760px){
+ .hero-slide.product-poster img{padding:22px 16px 72px}
+ .hero-slide.product-poster>b{left:20px;bottom:51px;font-size:25px}
+ .poster-badge{top:15px;right:15px;font-size:7px}
+ .poster-action{left:20px;bottom:17px}
+}
