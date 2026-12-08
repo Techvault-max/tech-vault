@@ -19,7 +19,7 @@
   }
 
   const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  let ready=false,db=null,liveProducts=[];
+  let ready=false,db=null,liveProducts=[],deliveryRate=400,freeThreshold=5000;
   function renderSummary(useLivePrices){
     const rows=cart.map(item=>{
       const product=useLivePrices?liveProducts.find(p=>p.name===item.name):null;
@@ -28,14 +28,14 @@
     });
     const subtotal=rows.reduce((sum,item)=>sum+item.price*item.qty,0);
     const units=rows.reduce((sum,item)=>sum+item.qty,0);
-    const delivery=subtotal>5000?0:400*units;
+    const delivery=subtotal>freeThreshold?0:deliveryRate*units;
     $("items").innerHTML=rows.map(item=>'<div class="checkout-item"><b>'+esc(item.name)+'</b><small>Qty '+item.qty+' × '+money(item.price)+'</small></div>').join("");
     $("subtotal").textContent=money(subtotal);
     $("delivery-fee").textContent=delivery===0?"FREE":money(delivery);
     $("total").textContent=money(subtotal+delivery);
     $("delivery-rule").textContent=delivery===0
-      ?"Free delivery applied: product subtotal is above Rs 5,000."
-      :"Rs 400 per item ("+units+" item"+(units===1?"":"s")+") · Free delivery only above Rs 5,000.";
+      ?"Free delivery applied: product subtotal is above "+money(freeThreshold)+"."
+      :money(deliveryRate)+" per item ("+units+" item"+(units===1?"":"s")+") · Free delivery above "+money(freeThreshold)+".";
   }
 
   // Show the delivery amount immediately from the bag; replace it with database prices once verified.
@@ -55,6 +55,11 @@
   }
 
   async function init(){
+    const {data:settingRows}=await db.from("store_settings").select("setting_key,setting_value");
+    const settings=Object.fromEntries((settingRows||[]).map(x=>[x.setting_key,x.setting_value]));
+    deliveryRate=Number(settings.delivery_fee_per_item?.amount??400);
+    freeThreshold=Number(settings.free_delivery_threshold?.amount??5000);
+    renderSummary(false);
     const {data,error}=await db.from("products")
       .select("id,name,price_pkr,stock_qty,active")
       .eq("active",true);
