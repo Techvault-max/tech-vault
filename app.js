@@ -6,7 +6,7 @@ const money=n=>"Rs "+Number(n||0).toLocaleString("en-PK");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function show(list){
  if(!root)return;
- root.innerHTML=list.length?list.map(p=>'<article class="card"><a href="product.html?id='+encodeURIComponent(p.id)+'"><img class="photo" src="'+esc(p.image_url||"")+'" alt="'+esc(p.name)+'" loading="lazy" onerror="this.style.visibility=\'hidden\'"><div class="info"><small>'+esc(p.category)+' / TECH VAULT EDIT</small><h3>'+esc(p.name)+'</h3><div class="price">'+money(p.price_pkr)+'</div></div></a></article>').join(""):'<div class="empty-catalogue">No products are published yet. Please check back soon.</div>';
+ root.innerHTML=list.length?list.map(p=>'<article class="card"><a href="product.html?id='+encodeURIComponent(p.id)+'"><img class="photo" src="'+esc(p.image_url||"")+'" alt="'+esc(p.name)+'" loading="lazy" onerror="this.style.visibility=\'hidden\'"><div class="info"><small>'+esc(p.category)+' / TECH VAULT EDIT</small><h3>'+esc(p.name)+'</h3><div class="price">'+money(p.price_pkr)+(p.is_demo_offer?'<small class="card-old-price"><s>'+money(p.compare_at_price_pkr||2000)+'</s> <b>25% OFF · DEMO</b></small>':'')+'</div></div></a></article>').join(""):'<div class="empty-catalogue">No products are published yet. Please check back soon.</div>';
 }
 function matchesCategory(product,category){
  if(category==="All")return true;
