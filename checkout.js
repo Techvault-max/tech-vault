@@ -26,10 +26,11 @@
       const price=product?Number(product.price_pkr):Number(item.price||0);
       return {...item,price};
     });
-    const subtotal=rows.reduce((sum,item)=>sum+item.price*item.qty,0);
+    const bundleTotal=item=>item.productDemoOffer?(Math.floor(item.qty/3)*3900+(item.qty%3===2?2700:item.qty%3===1?item.price:0)):item.price*item.qty;
+    const subtotal=rows.reduce((sum,item)=>sum+bundleTotal(item),0);
     const units=rows.reduce((sum,item)=>sum+item.qty,0);
     const delivery=subtotal>freeThreshold?0:deliveryRate*units;
-    $("items").innerHTML=rows.map(item=>'<div class="checkout-item"><b>'+esc(item.name)+'</b><small>Qty '+item.qty+' × '+money(item.price)+'</small></div>').join("");
+    $("items").innerHTML=rows.map(item=>'<div class="checkout-item"><b>'+esc(item.name)+'</b><small>Qty '+item.qty+' · '+money(bundleTotal(item))+(item.productDemoOffer&&item.qty>1?' bundle offer applied':'')+'</small></div>').join("");
     $("subtotal").textContent=money(subtotal);
     $("delivery-fee").textContent=delivery===0?"FREE":money(delivery);
     $("total").textContent=money(subtotal+delivery);
@@ -61,7 +62,7 @@
     freeThreshold=Number(settings.free_delivery_threshold?.amount??5000);
     renderSummary(false);
     const {data,error}=await db.from("products")
-      .select("id,name,price_pkr,stock_qty,active")
+      .select("id,name,price_pkr,stock_qty,active,is_demo_offer,bundle_price_2,bundle_price_3")
       .eq("active",true);
     if(error) throw new Error("Products could not be loaded: "+error.message);
     liveProducts=data||[];
@@ -69,7 +70,7 @@
       const product=liveProducts.find(p=>p.name===item.name);
       if(!product) throw new Error('"'+item.name+'" abhi live product catalogue mein publish nahi hai. Admin panel mein product add/publish karne ke baad order place ho sakega.');
       if(Number(product.stock_qty)<item.qty) throw new Error(item.name+" ka stock available nahi. Available quantity: "+Number(product.stock_qty)+".");
-      item.price=Number(product.price_pkr);
+      item.price=Number(product.price_pkr); item.productDemoOffer=Boolean(product.is_demo_offer);
     }
     renderSummary(true);
     ready=true;
