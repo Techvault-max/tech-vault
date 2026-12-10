@@ -18,6 +18,8 @@
   document.title=product.name+" — TECH VAULT";$("photo").src=product.image_url||"";$("photo").alt=product.name;
   $("name").textContent=product.name;$("crumb").textContent=product.name;$("category").textContent=String(product.category||"TECH").toUpperCase();
   $("desc").textContent=product.description||"A carefully selected TECH VAULT essential."; $("price").textContent=money(product.price_pkr);
+  if(product.is_demo_offer){$("old-price").textContent=money(product.original_price_pkr||2000);$("discount-tag").textContent=Math.round((1-Number(product.price_pkr)/Number(product.original_price_pkr||2000))*100)+"% OFF";$("sample-rating").hidden=false;$("bundle-offers").hidden=false;}
+  else {$("old-price").hidden=true;$("discount-tag").hidden=true;$("sample-rating").hidden=true;$("bundle-offers").hidden=true;}
   if(product.is_demo_offer){
    const offer=document.createElement("div");offer.className="tv-bundle-offers";
    offer.innerHTML='<div class="tv-offer-head"><b>SAMPLE LAUNCH OFFER</b><span>25% OFF</span></div><div class="tv-old-price"><s>'+money(product.compare_at_price_pkr||2000)+'</s> <span>Demo reference price</span></div><div class="tv-offer-row"><b>1 Pair</b><strong>Rs. 1,500</strong></div><div class="tv-offer-row"><b>2 Pairs</b><strong>Rs. 2,700 <small>Save Rs. 300</small></strong></div><div class="tv-offer-row"><b>3 Pairs</b><strong>Rs. 3,900 <small>Save Rs. 600</small></strong></div><p>Cash on Delivery · Pakistan-wide delivery</p><small class="tv-demo-label">DEMO OFFER — SAMPLE PRICES, EDIT BEFORE LIVE SALE</small>';
