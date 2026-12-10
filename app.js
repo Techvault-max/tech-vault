@@ -17,7 +17,7 @@ async function loadStore(){
  try{
   const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   const [{data:products,error},{data:settings}]=await Promise.all([
-   db.from("products").select("id,name,category,price_pkr,image_url,description,stock_qty").eq("active",true).gt("stock_qty",0).order("created_at",{ascending:false}),
+   db.from("products").select("id,name,category,price_pkr,compare_at_price_pkr,is_demo_offer,image_url,description,stock_qty").eq("active",true).gt("stock_qty",0).order("created_at",{ascending:false}),
    db.from("store_settings").select("setting_key,setting_value")
   ]);
   if(error)throw error;items=products||[];show(items);
