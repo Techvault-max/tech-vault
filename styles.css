@@ -164,3 +164,13 @@ body[data-theme="light"] .theme-toggle:hover{background:#e6f0ff;border-color:#8d
 .tv-demo-label{color:#83b9ee;font-size:8px;letter-spacing:1px}
 
 .card-old-price{display:block;margin-top:6px;font-size:10px;color:#8793a3}.card-old-price b{margin-left:6px;color:#d18b00;font-size:9px;letter-spacing:.3px}
+
+/* Demo offer layout — sample pricing, not customer-verified social proof */
+.card-rating{font-size:12px;color:#f3a928;letter-spacing:1px;margin:7px 0 5px}.card-rating span{font-size:8px;letter-spacing:.5px;color:#8591a3}
+.card-price{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:5px 0}.card-price s{font-size:10px;color:#929cab}.card-price strong{font-size:16px;color:#17243a}.card-price em,.price-row em{font-style:normal;background:#eaf2ff;color:#2369c5;padding:5px 7px;border-radius:5px;font-size:9px;font-weight:800}
+.bundle-note{display:block;color:#54708f;font-size:9px;margin-top:6px}.card-shop{display:inline-block;margin-top:12px;background:#101d30;color:white;padding:10px 13px;border-radius:4px;font-size:9px;font-weight:800;letter-spacing:.7px}
+.sample-rating{color:#f0a51e;letter-spacing:2px;font-size:16px;margin:15px 0}.sample-rating span{color:#8a96a6;font-size:9px;letter-spacing:1px;margin-left:7px}
+.price-row{flex-wrap:wrap}.price-row s{font-size:15px;color:#98a2af}.price-row em{font-size:10px}
+.bundle-offers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 24px}.bundle-offers>div{background:#fff;border:1px solid #e0e8f2;padding:12px 9px;display:flex;flex-direction:column;gap:6px;border-radius:7px}.bundle-offers small{font-size:8px;color:#8190a4;font-weight:800}.bundle-offers b{font:700 15px "Space Grotesk";color:#18304d}.bundle-offers em{font-style:normal;font-size:8px;color:#25814f;font-weight:800}
+.sample-reviews{background:#f0f4f8;padding:65px max(7vw,28px);display:flex;align-items:center;justify-content:space-between;gap:24px}.review-head>span{font-size:9px;letter-spacing:2px;color:#4387db;font-weight:800}.review-head h2{font:600 34px "Space Grotesk";margin:12px 0}.review-head h2 em{font-style:normal;color:#4387db}.review-head p{max-width:520px;color:#7e8b9d;font-size:12px;line-height:1.7}.review-demo{background:#fff;padding:22px 28px;border-radius:10px;display:flex;flex-direction:column;align-items:center;min-width:190px;box-shadow:0 10px 25px #18304d0b}.review-demo strong{color:#efa91e;letter-spacing:3px;font-size:21px}.review-demo b{font:700 32px "Space Grotesk";margin:5px}.review-demo small{font-size:8px;color:#8793a3;text-align:center}
+@media(max-width:760px){.bundle-offers{gap:5px}.bundle-offers>div{padding:10px 6px}.bundle-offers b{font-size:12px}.sample-reviews{display:block}.review-demo{margin-top:20px}.card-shop{font-size:8px;padding:9px 8px}}
